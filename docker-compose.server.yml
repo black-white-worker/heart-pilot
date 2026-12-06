@@ -53,8 +53,8 @@ services:
       # 都花在一个第二优先级的项目上，被挤的正是同机的 videonest。
       # 现在 192M 堆 + 128M 元空间 + 48M 代码缓存 ≈ 310M RSS；压测请叠 docker-compose.bench.yml。
       JAVA_OPTS: >-
-        -Xms96m -Xmx192m
-        -XX:MaxMetaspaceSize=128m
+        -Xms96m -Xmx160m
+        -XX:MaxMetaspaceSize=192m
         -XX:ReservedCodeCacheSize=48m
         -Xss512k
         -XX:+ExitOnOutOfMemoryError
@@ -70,8 +70,10 @@ services:
       timeout: 5s
       retries: 30
       start_period: 60s
-    # 384M 常驻 + 256M 可换出；reserve 160M 让内核在内存紧张时优先回收本栈而不是 videonest
-    mem_limit: 384m
+    # 实测：JVM 启动峰值 RSS ~400M（heap192+metaspace128+codecache48+线程/direct），
+    # 384M 会在 pgvector/actuator 初始化阶段被 cgroup OOM(CONSTRAINT_MEMCG) 反复杀、
+    # unless-stopped 无限重启。提到 512M 常驻 + 128M 可换出后一次 18s 起来并 healthy。
+    mem_limit: 512m
     memswap_limit: 640m
     mem_reservation: 160m
     logging:

@@ -1,4 +1,9 @@
-FROM amazoncorretto:21-alpine
+# 运行时 JRE 钉死到 digest，不用浮动的 amazoncorretto:21-alpine。
+# Corretto 没有发布 21.0.13.1.2 的 alpine 精确版本 tag，只能按 digest 钉。
+#   当前：Corretto 21.0.13.1.2（2026-11-17，基于 OpenJDK 21.0.13.1+2，修 java4shell / CVE-2026-114938）
+#   升级时先 docker pull amazoncorretto:21-alpine，确认 java -version 是新版本，
+#   再 docker image inspect 取新的 RepoDigest 替换下面这串。
+FROM amazoncorretto:21-alpine@sha256:600e99e39da14b6a909027a924136c423e9334cb7347a8a77d5908bdaa3011b7
 WORKDIR /app
 RUN addgroup -S heartpilot \
     && adduser -S heartpilot -G heartpilot \

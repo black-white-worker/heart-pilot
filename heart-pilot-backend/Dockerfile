@@ -11,7 +11,8 @@ RUN --mount=type=cache,target=/root/.m2/repository mvn -q -B -DskipTests depende
 COPY src ./src
 RUN --mount=type=cache,target=/root/.m2/repository mvn -q -B -DskipTests package
 
-FROM amazoncorretto:21-alpine
+# 运行时 JRE 钉死到 digest（与 Dockerfile.deploy 保持一致），对应 Corretto 21.0.13.1.2。
+FROM amazoncorretto:21-alpine@sha256:600e99e39da14b6a909027a924136c423e9334cb7347a8a77d5908bdaa3011b7
 WORKDIR /app
 RUN addgroup -S heartpilot && adduser -S heartpilot -G heartpilot && mkdir -p /app/data/files && chown -R heartpilot:heartpilot /app
 COPY --from=build /workspace/target/heart-pilot-backend-0.0.1-SNAPSHOT.jar app.jar
